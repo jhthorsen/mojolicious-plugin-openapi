@@ -292,8 +292,10 @@ sub _self {
   my $c    = shift;
   my $self = $c->stash('openapi.object');
   return $self if $self;
+  return undef unless $c->tx;
+  my $base_paths = $c->stash('openapi.base_paths') or return undef;
   my $path = $c->req->url->path->to_string;
-  return +(map { $_->[1] } grep { $path =~ /^$_->[0]/ } @{$c->stash('openapi.base_paths')})[0];
+  return +(map { $_->[1] } grep { $path =~ /^$_->[0]/ } @$base_paths)[0];
 }
 
 1;
