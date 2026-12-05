@@ -41,6 +41,18 @@ $t->get_ok('/api/inline')->status_is(200);    #->content_like(qr{Too cool});
 $inline{openapi} = 'openapi is cool';
 $t->get_ok('/api/inline')->status_is(200)->content_like(qr{openapi is cool});
 
+subtest 'before_render survives destroyed transaction / missing base_paths' => sub {
+  my $c = $t->app->build_controller;
+  delete $c->{tx};
+  my $ok = eval { $t->app->plugins->emit_hook(before_render => $c, {status => 404}); 1 };
+  ok $ok, 'destroyed transaction' or diag $@;
+
+  $c = $t->app->build_controller;
+  $c->stash('openapi.base_paths' => undef);
+  $ok = eval { $t->app->plugins->emit_hook(before_render => $c, {status => 404}); 1 };
+  ok $ok, 'missing openapi.base_paths' or diag $@;
+};
+
 done_testing;
 
 sub define_controller {
